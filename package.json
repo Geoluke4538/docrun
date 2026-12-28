@@ -1,0 +1,65 @@
+{
+  "name": "docrun",
+  "version": "1.0.0",
+  "description": "Test documentation like code. Extract shell commands from README, CONTRIBUTING, AGENTS.md, and CLAUDE.md, run them in order, and fail CI with file/line diagnostics.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Geoluke4538",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Geoluke4538/docrun.git"
+  },
+  "homepage": "https://github.com/Geoluke4538/docrun#readme",
+  "bugs": {
+    "url": "https://github.com/Geoluke4538/docrun/issues"
+  },
+  "keywords": [
+    "documentation",
+    "docs",
+    "testing",
+    "ci",
+    "markdown",
+    "readme",
+    "cli",
+    "github-action",
+    "docs-as-code",
+    "agents.md",
+    "claude.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "docrun": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "commander": "^14.0.2",
+    "ignore": "^7.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
