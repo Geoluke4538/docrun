@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/Geoluke4538/docrun#readme
+    about: Read the README for CLI usage, directives, and the GitHub Action.

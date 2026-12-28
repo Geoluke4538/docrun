@@ -1,0 +1,77 @@
+name: docrun
+description: Test documentation like code. Run shell commands from README, CONTRIBUTING, AGENTS.md, and CLAUDE.md and fail CI when they break.
+author: Geoluke4538
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  files:
+    description: Markdown files to test. Leave empty to auto-discover README.md, CONTRIBUTING.md, AGENTS.md, and CLAUDE.md.
+    required: false
+    default: ""
+  in-place:
+    description: Run in the checked-out working tree instead of an isolated temporary copy.
+    required: false
+    default: "false"
+  timeout:
+    description: Default per-step timeout (for example 60s, 2m, or 500ms).
+    required: false
+    default: "120s"
+  fail-fast:
+    description: Stop at the first failing documentation command.
+    required: false
+    default: "false"
+  working-directory:
+    description: Directory to run docrun from.
+    required: false
+    default: "."
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+    - name: Prepare docrun
+      shell: bash
+      env:
+        DOCRUN_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        if [ ! -f "$DOCRUN_ACTION_PATH/dist/cli.js" ]; then
+          cd "$DOCRUN_ACTION_PATH"
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run build
+        fi
+    - name: Run docrun
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        DOCRUN_ACTION_PATH: ${{ github.action_path }}
+        DOCRUN_FILES: ${{ inputs.files }}
+        DOCRUN_IN_PLACE: ${{ inputs.in-place }}
+        DOCRUN_TIMEOUT: ${{ inputs.timeout }}
+        DOCRUN_FAIL_FAST: ${{ inputs.fail-fast }}
+      run: |
+        set -euo pipefail
+        args=(run --github-annotations --timeout "$DOCRUN_TIMEOUT")
+        if [ -n "$DOCRUN_FILES" ]; then
+          # Allow space- or comma-separated file lists.
+          normalized="${DOCRUN_FILES//,/ }"
+          # shellcheck disable=SC2206
+          extra=($normalized)
+          args+=("${extra[@]}")
+        fi
+        if [ "$DOCRUN_IN_PLACE" = "true" ]; then
+          args+=(--in-place)
+        fi
+        if [ "$DOCRUN_FAIL_FAST" = "true" ]; then
+          args+=(--fail-fast)
+        else
+          args+=(--no-fail-fast)
+        fi
+        node "$DOCRUN_ACTION_PATH/dist/cli.js" "${args[@]}"
